@@ -15,7 +15,6 @@ import java.util.ArrayList;
 
 import android.util.Log;
 import android.widget.Toast;
-import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.BufferedReader;
@@ -23,6 +22,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+
+import com.android.volley.Request;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.Volley;
+import android.widget.ProgressBar;
+import android.view.View;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -37,27 +42,62 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // 1 Los datos se leen de res/raw/datos.json
+        // 1 Configurar la lista de recetas
         ArrayList<Plato> platos = new ArrayList<>();
-        try {
-            JSONArray array = new JSONArray(leerRaw(R.raw.datos));
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject objeto = array.getJSONObject(i);
-                platos.add(new Plato(
-                        objeto.getString("receta"),
-                        objeto.getString("tipo"),
-                        objeto.getString("imagen")));
-            }
-        } catch (IOException | JSONException e) {
-            Toast.makeText(this, "No se pudo leer datos.json", Toast.LENGTH_LONG).show();
-            Log.e("MainActivity", "Error al leer datos.json", e);
-        }
 
-        // 2 La lista cómo se colocan las filas y quién las pinta
         RecyclerView rvLista = findViewById(R.id.rvLista);
         rvLista.setLayoutManager(new LinearLayoutManager(this));
-        rvLista.addItemDecoration(new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
-        rvLista.setAdapter(new AdaptadorPlatos(platos));
+        rvLista.addItemDecoration(
+                new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
+
+        AdaptadorPlatos adaptador = new AdaptadorPlatos(platos);
+        rvLista.setAdapter(adaptador);
+
+// 2 Configurar el indicador de carga
+        ProgressBar progressBar = findViewById(R.id.progressBar);
+        progressBar.setVisibility(View.VISIBLE);
+
+// 3 Crear la petición a la API
+        String url = "http://10.0.2.2/api/listar.php";
+
+        JsonArrayRequest peticion = new JsonArrayRequest(
+                Request.Method.GET,
+                url,
+                null,
+                respuesta -> {
+                    progressBar.setVisibility(View.GONE);
+
+                    try {
+                        for (int i = 0; i < respuesta.length(); i++) {
+                            JSONObject objeto = respuesta.getJSONObject(i);
+
+                            platos.add(new Plato(
+                                    objeto.getString("receta"),
+                                    objeto.getString("tipo"),
+                                    objeto.getString("imagen")
+                            ));
+                        }
+
+                        adaptador.notifyDataSetChanged();
+
+                    } catch (JSONException e) {
+                        Log.e("MainActivity", "Error al procesar recetas", e);
+                        Toast.makeText(this, "Error al leer las recetas",
+                                Toast.LENGTH_LONG).show();
+                    }
+                },
+                error -> {
+                    progressBar.setVisibility(View.GONE);
+
+                    Toast.makeText(this, "Error de conexión con el servidor",
+                            Toast.LENGTH_LONG).show();
+
+                    Log.e("MainActivity", "Error Volley", error);
+                }
+        );
+
+// 4 Enviar la petición
+        Volley.newRequestQueue(this).add(peticion);
 
     }
     //Nuestro metodo leerRaw
