@@ -24,10 +24,12 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 import com.android.volley.Request;
+import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.Volley;
 import android.widget.ProgressBar;
 import android.view.View;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -54,7 +56,7 @@ public class MainActivity extends AppCompatActivity {
         rvLista.setAdapter(adaptador);
 
 // 2 Configurar el indicador de carga
-        ProgressBar progressBar = findViewById(R.id.progressBar);
+        CircularProgressIndicator progressBar = findViewById(R.id.progressBar);
         progressBar.setVisibility(View.VISIBLE);
 
 // 3 Crear la petición a la API
@@ -97,7 +99,8 @@ public class MainActivity extends AppCompatActivity {
         );
 
 // 4 Enviar la petición
-        Volley.newRequestQueue(this).add(peticion);
+        RequestQueue cola = Volley.newRequestQueue(this);
+        cola.add(peticion);
 
     }
     //Nuestro metodo leerRaw
