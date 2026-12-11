@@ -74,6 +74,8 @@ public class MainActivity extends AppCompatActivity {
                             JSONObject objeto = respuesta.getJSONObject(i);
 
                             platos.add(new Plato(
+                                    //Añado el getter del id
+                                    objeto.getInt("id"),
                                     objeto.getString("receta"),
                                     objeto.getString("tipo"),
                                     objeto.getString("imagen")

@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 
 import java.util.ArrayList;
+import android.content.Intent;
 public class AdaptadorPlatos extends RecyclerView.Adapter<AdaptadorPlatos.ViewHolder> {
     // La lista de datos que va a pintar
     private final ArrayList<Plato> platos;
@@ -37,10 +38,15 @@ public class AdaptadorPlatos extends RecyclerView.Adapter<AdaptadorPlatos.ViewHo
                 .load(plato.getImagen())
                 .into(holder.ivImagen);
 
-        // Al tocar la fila, un Toast con su título
-        holder.itemView.setOnClickListener(v -> Toast.makeText(v.getContext(),
-                        plato.getReceta(),
-                        Toast.LENGTH_SHORT).show());
+        // Sustituimos el toast por DetalleActivity. Al tocar la fila, abrimos el detalle enviando su ID
+        holder.itemView.setOnClickListener(v -> {
+            //Intent: permite abrir otra pantalla. DetalleActivity.class: indica qué pantalla queremos abrir
+            Intent intent = new Intent(v.getContext(), DetalleActivity.class);
+            //putExtra(): envía el id de la receta seleccionada
+            intent.putExtra(DetalleActivity.EXTRA_ID, plato.getId());
+            //startActivity(): inicia la nueva pantalla
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override
