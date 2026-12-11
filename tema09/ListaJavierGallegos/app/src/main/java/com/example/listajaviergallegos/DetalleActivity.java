@@ -13,6 +13,7 @@ import androidx.appcompat.app.ActionBar;
 import com.bumptech.glide.Glide;
 import com.google.android.material.appbar.MaterialToolbar;
 
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -34,6 +35,9 @@ public class DetalleActivity extends AppCompatActivity {
     private TextView tvTipoDetalle;
     private ImageView ivImagenDetalle;
 
+    // Elemento donde mostraré los mensajes de error.
+    private TextView tvErrorDetalle;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,6 +47,7 @@ public class DetalleActivity extends AppCompatActivity {
         tvRecetaDetalle = findViewById(R.id.tvRecetaDetalle);
         tvTipoDetalle = findViewById(R.id.tvTipoDetalle);
         ivImagenDetalle = findViewById(R.id.ivImagenDetalle);
+        tvErrorDetalle = findViewById(R.id.tvErrorDetalle);
         // Recupero el id de la receta que se ha seleccionado en la lista
         int id = getIntent().getIntExtra(EXTRA_ID, -1);
         // Construyo la url incluyendo el id de la receta seleccionada
@@ -79,10 +84,28 @@ public class DetalleActivity extends AppCompatActivity {
                         e.printStackTrace();
                     }
                 },
+
                 error -> {
-                    // Muestro un aviso si se produce un error en la petición.
-                    error.printStackTrace();
+
+                    // Oculto los datos de la receta porque no se han podido cargar.
+                    tvRecetaDetalle.setVisibility(View.GONE);
+                    tvTipoDetalle.setVisibility(View.GONE);
+                    ivImagenDetalle.setVisibility(View.GONE);
+
+                    // Compruebo si el servidor ha devuelto un error 404.
+                    if (error.networkResponse != null &&
+                            error.networkResponse.statusCode == 404) {
+
+                        tvErrorDetalle.setText(R.string.error_receta_no_existe);
+                        tvErrorDetalle.setVisibility(View.VISIBLE);
+
+                    } else {
+                        // Si es otro error, informo de que no hay conexión.
+                        tvErrorDetalle.setText(R.string.error_conexion_servidor);
+                        tvErrorDetalle.setVisibility(View.VISIBLE);
+                    }
                 }
+
         );
 
         // Configuro la barra superior de la pantalla y activo la flecha para volver atrás.

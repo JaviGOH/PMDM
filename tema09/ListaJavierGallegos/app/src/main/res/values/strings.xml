@@ -2,4 +2,6 @@
     <string name="app_name">ListaJavierGallegos</string>
     <string name="imagen_elemento">Imagen del elemento</string>
     <string name="cabecera">Platos del mundo</string>
+    <string name="error_receta_no_existe">Esta receta ya no existe.</string>
+    <string name="error_conexion_servidor">No se ha podido conectar con el servidor.</string>
 </resources>
